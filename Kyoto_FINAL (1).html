@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KYOTO's page</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--bg2:#0d0d0d;--bg3:#111;--cyan:#00ffff;--pink:#ff00ff;--yellow:#ffff00;--green:#00ff41;--white:#ffffff;--dim:#666;--orange:#ff8800}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:'VT323',monospace;font-size:20px;line-height:1.6;overflow-x:hidden}
+::selection{background:var(--cyan);color:#000}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);pointer-events:none;z-index:9999}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes scroll{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 8px var(--yellow),5px 5px 0 var(--yellow)}50%{box-shadow:0 0 20px var(--yellow),5px 5px 0 var(--yellow)}}
+
+/* HEADER */
+header{padding:36px 20px 0;text-align:center;border-bottom:3px solid var(--cyan)}
+.header-stars{font-size:13px;color:var(--yellow);letter-spacing:8px;margin-bottom:14px;animation:blink 1.4s step-end infinite}
+.site-title{font-family:'Press Start 2P',monospace;font-size:clamp(22px,6vw,54px);color:var(--cyan);text-shadow:4px 4px 0 var(--pink),8px 8px 0 rgba(255,0,255,0.25);letter-spacing:4px;margin-bottom:10px}
+.site-sub{font-size:22px;color:var(--yellow);margin-bottom:16px}
+.marquee-wrap{overflow:hidden;border-top:2px solid var(--pink);border-bottom:2px solid var(--pink);padding:5px 0;background:#110011}
+.marquee-inner{display:inline-block;white-space:nowrap;animation:scroll 22s linear infinite;color:var(--pink);font-size:17px}
+
+/* NAV */
+.room-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:20px;border-bottom:2px solid #1a1a1a;background:#050505}
+.room-btn{font-family:'Press Start 2P',monospace;font-size:9px;padding:10px 16px;border:2px solid;cursor:pointer;background:transparent;transition:transform .1s,box-shadow .1s}
+.room-btn:hover,.room-btn.active{transform:translate(2px,2px);box-shadow:none!important}
+.room-btn[data-room="home"]{color:#000;background:var(--cyan);border-color:var(--cyan);box-shadow:3px 3px 0 var(--cyan)}
+.room-btn[data-room="projects"]{color:#000;background:var(--pink);border-color:var(--pink);box-shadow:3px 3px 0 var(--pink)}
+.room-btn[data-room="myphotos"]{color:#000;background:var(--green);border-color:var(--green);box-shadow:3px 3px 0 var(--green)}
+.room-btn[data-room="community"]{color:#000;background:#9b59b6;border-color:#9b59b6;box-shadow:3px 3px 0 #9b59b6}
+.room-btn[data-room="blog"]{color:#000;background:var(--yellow);border-color:var(--yellow);box-shadow:3px 3px 0 var(--yellow)}
+.room-btn[data-room="wins"]{color:#000;background:var(--orange);border-color:var(--orange);box-shadow:3px 3px 0 var(--orange)}
+.owner-badge{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--cyan);border:1px solid var(--cyan);padding:4px 8px;cursor:pointer;background:transparent;transition:background .1s}
+.owner-badge:hover{background:rgba(0,255,255,0.1)}
+.owner-badge.active{background:rgba(0,255,255,0.15);color:var(--yellow);border-color:var(--yellow)}
+
+/* ROOMS */
+.room{display:none;max-width:880px;margin:0 auto;padding:28px 20px}
+.room.active{display:block}
+
+/* PANEL */
+.panel{border:3px solid var(--cyan);box-shadow:5px 5px 0 var(--cyan);margin-bottom:22px}
+.panel-pink{border-color:var(--pink);box-shadow:5px 5px 0 var(--pink)}
+.panel-green{border-color:var(--green);box-shadow:5px 5px 0 var(--green)}
+.panel-yellow{border-color:var(--yellow);box-shadow:5px 5px 0 var(--yellow)}
+.panel-orange{border-color:var(--orange);box-shadow:5px 5px 0 var(--orange)}
+.panel-purple{border-color:#9b59b6;box-shadow:5px 5px 0 #9b59b6}
+.panel-announce{border-color:var(--yellow);box-shadow:5px 5px 0 var(--yellow);animation:pulse 2.5s ease-in-out infinite}
+.panel-title{font-family:'Press Start 2P',monospace;font-size:10px;background:var(--cyan);color:#000;padding:8px 14px;display:flex;justify-content:space-between;align-items:center}
+.panel-pink .panel-title{background:var(--pink)}
+.panel-green .panel-title{background:var(--green)}
+.panel-yellow .panel-title{background:var(--yellow)}
+.panel-orange .panel-title{background:var(--orange)}
+.panel-purple .panel-title{background:#9b59b6}
+.panel-announce .panel-title{background:var(--yellow)}
+.panel-body{padding:18px 20px}
+
+/* ANNOUNCEMENT */
+.announce-text{font-size:22px;color:var(--yellow);line-height:1.7;white-space:pre-wrap;min-height:32px}
+.announce-edit-area{width:100%;background:#0a0a0a;border:2px solid var(--yellow);color:var(--yellow);font-family:'VT323',monospace;font-size:21px;padding:12px;min-height:80px;resize:vertical;outline:none;line-height:1.6}
+.announce-edit-area:focus{border-color:var(--white)}
+.announce-save-btn{font-family:'Press Start 2P',monospace;font-size:8px;background:var(--yellow);color:#000;border:2px solid var(--yellow);padding:8px 14px;cursor:pointer;box-shadow:3px 3px 0 #888;margin-top:8px;transition:transform .1s,box-shadow .1s}
+.announce-save-btn:hover{transform:translate(2px,2px);box-shadow:none}
+.announce-del-btn{font-family:'Press Start 2P',monospace;font-size:8px;background:transparent;border:2px solid var(--pink);color:var(--pink);padding:8px 14px;cursor:pointer;margin-top:8px;margin-left:8px;transition:background .1s}
+.announce-del-btn:hover{background:rgba(255,0,255,0.1)}
+#announce-panel{display:none}
+
+/* HOME */
+.home-layout{display:grid;grid-template-columns:1fr 240px;gap:20px}
+.about-text{font-size:21px;line-height:1.8;color:#ddd}
+.about-text p+p{margin-top:16px}
+.hl-c{color:var(--cyan)}.hl-y{color:var(--yellow)}.hl-p{color:var(--pink)}
+.sidebar-home{display:flex;flex-direction:column;gap:16px}
+.pixel-avatar{border:3px solid var(--cyan);box-shadow:5px 5px 0 var(--cyan);background:#050520;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;gap:8px}
+.av-emoji{font-size:64px}
+.av-name{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--cyan)}
+.av-tag{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--dim)}
+.stats-box{border:3px solid var(--pink);box-shadow:5px 5px 0 var(--pink)}
+.stats-title{font-family:'Press Start 2P',monospace;font-size:8px;background:var(--pink);color:#000;padding:8px 12px}
+.stat-line{display:flex;justify-content:space-between;padding:9px 12px;border-bottom:1px solid #1a1a1a;font-size:18px}
+.stat-line:last-child{border-bottom:none}
+.s-key{color:#888}.s-val{color:var(--yellow)}
+.links-box{border:3px solid var(--green);box-shadow:5px 5px 0 var(--green)}
+.links-title{font-family:'Press Start 2P',monospace;font-size:8px;background:var(--green);color:#000;padding:8px 12px}
+.link-btn{display:block;padding:11px 12px;color:var(--green);text-decoration:none;font-size:19px;border-bottom:1px solid #1a1a1a;transition:background .1s}
+.link-btn:last-child{border-bottom:none}
+.link-btn:hover{background:#001100;color:var(--yellow)}
+.link-btn::before{content:'> '}
+
+/* PHOTOS */
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.photo-card{position:relative;aspect-ratio:1;overflow:hidden;border:2px solid #222;background:#050505;transition:border-color .2s}
+.photo-card:hover{border-color:var(--green)}
+.photo-card img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-card .del-btn{position:absolute;top:4px;right:4px;background:var(--pink);color:#000;border:none;font-family:'Press Start 2P',monospace;font-size:7px;padding:4px 6px;cursor:pointer;display:none;z-index:2}
+.photo-card:hover .del-btn.show{display:block}
+.action-btn{font-family:'Press Start 2P',monospace;font-size:8px;background:transparent;border:2px solid;padding:10px 16px;cursor:pointer;box-shadow:3px 3px 0;transition:transform .1s,box-shadow .1s;margin-right:10px;margin-top:8px}
+.action-btn:hover{transform:translate(2px,2px);box-shadow:none!important}
+.action-btn.green{color:var(--green);border-color:var(--green);box-shadow:3px 3px 0 var(--green)}
+.action-btn.purple{color:#9b59b6;border-color:#9b59b6;box-shadow:3px 3px 0 #9b59b6}
+.owner-only{display:none}.owner-only.visible{display:block}
+.owner-only-flex{display:none}.owner-only-flex.visible{display:flex}
+
+/* PROJECTS */
+.project-box{border:2px solid #2a2a2a;margin-bottom:16px;background:#050505;transition:border-color .2s}
+.project-box:hover{border-color:var(--pink)}
+.project-header{background:#111;padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:2px solid #1a1a1a;justify-content:space-between}
+.project-header-left{display:flex;align-items:center;gap:8px}
+.dot{width:11px;height:11px;border-radius:50%}
+.dot-r{background:#ff5f56}.dot-y{background:#ffbd2e}.dot-g{background:#27c93f}
+.file-name{font-family:'Press Start 2P',monospace;font-size:8px;color:#555}
+.project-body{padding:16px}
+.project-name{font-size:23px;color:var(--pink);margin-bottom:6px}
+.project-desc{font-size:19px;color:#bbb;line-height:1.7}
+.project-tags{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-family:'Press Start 2P',monospace;font-size:8px;color:#000;padding:5px 9px}
+.tag-c{background:var(--cyan)}.tag-p{background:var(--pink)}.tag-y{background:var(--yellow)}.tag-g{background:var(--green)}
+.add-project-btn{width:100%;font-family:'Press Start 2P',monospace;font-size:9px;background:transparent;border:2px dashed #333;color:#444;padding:20px;cursor:pointer;transition:border-color .2s,color .2s;margin-top:8px}
+.add-project-btn:hover{border-color:var(--pink);color:var(--pink)}
+.del-project-btn{background:transparent;border:1px solid #333;color:#555;font-family:'Press Start 2P',monospace;font-size:7px;padding:3px 7px;cursor:pointer;transition:color .1s,border-color .1s}
+.del-project-btn:hover{color:var(--pink);border-color:var(--pink)}
+
+/* BLOG */
+.blog-compose{margin-bottom:24px}
+.blog-input-title{width:100%;background:#0a0a0a;border:2px solid #333;color:var(--yellow);font-family:'Press Start 2P',monospace;font-size:10px;padding:12px;margin-bottom:10px;outline:none;transition:border-color .2s}
+.blog-input-title:focus{border-color:var(--yellow)}
+.blog-textarea{width:100%;background:#0a0a0a;border:2px solid #333;color:var(--white);font-family:'VT323',monospace;font-size:20px;padding:14px;min-height:120px;resize:vertical;outline:none;transition:border-color .2s;line-height:1.6}
+.blog-textarea:focus{border-color:var(--yellow)}
+.blog-post-btn{font-family:'Press Start 2P',monospace;font-size:9px;background:var(--yellow);color:#000;border:2px solid var(--yellow);padding:10px 18px;cursor:pointer;box-shadow:3px 3px 0 #888;margin-top:10px;transition:transform .1s,box-shadow .1s}
+.blog-post-btn:hover{transform:translate(2px,2px);box-shadow:none}
+.blog-posts{display:flex;flex-direction:column;gap:16px}
+.blog-entry{border:2px solid #222;background:#050505;transition:border-color .2s}
+.blog-entry:hover{border-color:var(--yellow)}
+.blog-entry-head{background:#111;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1a1a1a}
+.blog-entry-title{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--yellow)}
+.blog-entry-date{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--dim)}
+.blog-entry-body{padding:14px 16px;font-size:20px;color:#ccc;line-height:1.7;white-space:pre-wrap}
+.blog-del{background:transparent;border:none;color:var(--dim);font-family:'Press Start 2P',monospace;font-size:7px;cursor:pointer;padding:2px 6px}
+.blog-del:hover{color:var(--pink)}
+.no-content{font-family:'Press Start 2P',monospace;font-size:9px;color:#333;text-align:center;padding:40px 20px}
+
+/* WINS */
+.win-item{display:flex;align-items:flex-start;gap:14px;padding:14px;background:#050505;border:2px solid #1a1a1a;margin-bottom:12px;transition:border-color .2s;position:relative}
+.win-item:hover{border-color:var(--orange)}
+.win-icon{font-size:26px;flex-shrink:0}
+.win-name{color:var(--orange);font-size:21px}
+.win-desc{color:#888;font-size:18px}
+.win-del-btn{position:absolute;top:8px;right:10px;background:transparent;border:1px solid #333;color:#555;font-family:'Press Start 2P',monospace;font-size:7px;padding:3px 7px;cursor:pointer;transition:color .1s,border-color .1s}
+.win-del-btn:hover{color:var(--pink);border-color:var(--pink)}
+.add-win-btn{width:100%;font-family:'Press Start 2P',monospace;font-size:9px;background:transparent;border:2px dashed #333;color:#444;padding:18px;cursor:pointer;transition:border-color .2s,color .2s;margin-top:4px}
+.add-win-btn:hover{border-color:var(--orange);color:var(--orange)}
+
+/* LOADER */
+.loader{display:inline-block;width:14px;height:14px;border:2px solid #333;border-top-color:var(--cyan);border-radius:50%;animation:spin 0.6s linear infinite;vertical-align:middle;margin-right:8px}
+.loading-msg{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--dim);padding:20px;text-align:center}
+.wip{text-align:center;padding:10px;background:#110000;border:2px dashed var(--pink);font-family:'Press Start 2P',monospace;font-size:8px;color:var(--pink);margin-bottom:20px;animation:blink 2s step-end infinite}
+footer{border-top:3px solid var(--pink);text-align:center;padding:20px;font-family:'Press Start 2P',monospace;font-size:8px;color:var(--dim);background:#050505;line-height:2.2}
+footer span{color:var(--pink)}
+.toast{position:fixed;bottom:24px;right:24px;background:#111;border:2px solid var(--cyan);color:var(--cyan);font-family:'Press Start 2P',monospace;font-size:9px;padding:12px 18px;z-index:99999;transform:translateY(100px);opacity:0;transition:transform .3s,opacity .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.err{border-color:var(--pink);color:var(--pink)}
+
+@media(max-width:680px){.home-layout{grid-template-columns:1fr}.photo-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-stars">★ ★ ★ ★ ★ ★ ★ ★ ★ ★ ★</div>
+  <div class="site-title">KYOTO</div>
+  <div class="site-sub">welcome to my corner of the internet ✦</div>
+  <div class="marquee-wrap">
+    <div class="marquee-inner">&nbsp;&nbsp;&nbsp; ★ self-taught coder ★ built an ai from scratch ★ football gold ★ photo dumps ★ blog posts ★ kyoto's page ★ check out my projects ★&nbsp;&nbsp;&nbsp;</div>
+  </div>
+</header>
+
+<div class="room-nav">
+  <button class="room-btn active" data-room="home">🏠 home</button>
+  <button class="room-btn" data-room="projects">💾 projects</button>
+  <button class="room-btn" data-room="myphotos">📷 my photos</button>
+  <button class="room-btn" data-room="community">🎲 community wall</button>
+  <button class="room-btn" data-room="blog">📝 blog</button>
+  <button class="room-btn" data-room="wins">🏆 wins</button>
+  <button class="owner-badge" id="owner-btn" onclick="toggleOwner()">[ owner ]</button>
+</div>
+
+<!-- HOME -->
+<div class="room active" id="room-home">
+  <div class="wip">⚠ always being updated ⚠</div>
+
+  <!-- ANNOUNCEMENT BOX -->
+  <div class="panel panel-announce" id="announce-panel">
+    <div class="panel-title">
+      <span>⚡ important</span>
+      <span class="owner-only" id="announce-edit-btn" style="cursor:pointer;font-size:8px" onclick="toggleAnnounceEdit()">[ edit ]</span>
+    </div>
+    <div class="panel-body">
+      <div class="announce-text" id="announce-text"></div>
+      <div id="announce-edit-wrap" style="display:none">
+        <textarea class="announce-edit-area" id="announce-input" placeholder="type something important..."></textarea>
+        <br>
+        <button class="announce-save-btn" onclick="saveAnnounce()">save it</button>
+        <button class="announce-del-btn" onclick="deleteAnnounce()">remove box</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWNER: show add announcement button when no announcement -->
+  <div class="owner-only" id="add-announce-wrap" style="margin-bottom:16px">
+    <button onclick="showNewAnnounce()" style="width:100%;font-family:'Press Start 2P',monospace;font-size:8px;background:transparent;border:2px dashed var(--yellow);color:#665500;padding:14px;cursor:pointer;transition:border-color .2s,color .2s" onmouseover="this.style.borderColor='var(--yellow)';this.style.color='var(--yellow)'" onmouseout="this.style.borderColor='var(--yellow)';this.style.color='#665500'">+ add important message box</button>
+  </div>
+
+  <div class="home-layout">
+    <div>
+      <div class="panel">
+        <div class="panel-title">▶ hey</div>
+        <div class="panel-body">
+          <div class="about-text">
+            <p>i'm <span class="hl-c">kyoto</span>. this is my page.</p>
+            <p>i play <span class="hl-p">football</span>, hit the gym, and do lawn tennis. i get obsessed with random things and go way too deep on them.</p>
+            <p>check out my <span class="hl-y">blog</span> for random thoughts, my <span class="hl-c">photo dumps</span> every few months, and my <span class="hl-p">projects</span> whenever i build something new.</p>
+            <p>the <span style="color:#9b59b6">community wall</span> is for anyone — drop whatever you want there.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-home">
+      <div class="pixel-avatar">
+        <div class="av-emoji">🦊</div>
+        <div class="av-name">KYOTO</div>
+        <div class="av-tag" id="owner-status-badge">visitor mode</div>
+      </div>
+      <div class="stats-box">
+        <div class="stats-title">// stats</div>
+        <div class="stat-line"><span class="s-key">sport</span><span class="s-val">⚽ football</span></div>
+        <div class="stat-line"><span class="s-key">status</span><span class="s-val">building</span></div>
+        <div class="stat-line"><span class="s-key">vibe</span><span class="s-val">online</span></div>
+      </div>
+      <div class="links-box">
+        <div class="links-title">// links</div>
+        <a href="https://github.com/Kyoto0-0" target="_blank" class="link-btn">github</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<div class="room" id="room-projects">
+  <div class="panel panel-pink">
+    <div class="panel-title">▶ stuff i built</div>
+    <div class="panel-body">
+      <div id="projects-list"><div class="loading-msg"><span class="loader"></span>loading...</div></div>
+      <div class="owner-only" id="add-project-wrap">
+        <button class="add-project-btn" onclick="addProject()">+ add new project</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MY PHOTOS -->
+<div class="room" id="room-myphotos">
+  <div class="panel panel-green">
+    <div class="panel-title">▶ my photo dump</div>
+    <div class="panel-body">
+      <div id="myphotos-grid" class="photo-grid"><div class="loading-msg" style="grid-column:1/-1"><span class="loader"></span>loading...</div></div>
+      <div class="owner-only-flex" id="myphotos-upload-wrap" style="gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <button class="action-btn green" onclick="document.getElementById('myfile').click()">+ upload photo</button>
+        <input type="file" id="myfile" accept="image/*" style="display:none" onchange="uploadMyPhoto(this)">
+        <span style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--dim)" id="my-upload-status"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COMMUNITY WALL -->
+<div class="room" id="room-community">
+  <div class="panel panel-purple">
+    <div class="panel-title">▶ community wall — drop anything</div>
+    <div class="panel-body">
+      <div style="font-family:'Press Start 2P',monospace;font-size:8px;color:#9b59b6;margin-bottom:14px">anyone can upload here. go crazy.</div>
+      <div id="community-grid" class="photo-grid"><div class="loading-msg" style="grid-column:1/-1"><span class="loader"></span>loading...</div></div>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button class="action-btn purple" onclick="document.getElementById('comfile').click()">+ drop something</button>
+        <input type="file" id="comfile" accept="image/*" style="display:none" onchange="uploadCommunityPhoto(this)">
+        <span style="font-family:'Press Start 2P',monospace;font-size:7px;color:var(--dim)" id="com-upload-status"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BLOG -->
+<div class="room" id="room-blog">
+  <div class="panel panel-yellow">
+    <div class="panel-title">▶ blog — whatever's on my mind</div>
+    <div class="panel-body blog-compose owner-only" id="blog-compose-wrap">
+      <input class="blog-input-title" id="blog-title" type="text" placeholder="title...">
+      <textarea class="blog-textarea" id="blog-body" placeholder="write something..."></textarea>
+      <button class="blog-post-btn" onclick="postBlog()">post it</button>
+    </div>
+    <div class="panel-body" id="blog-visitor-msg" style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--dim)">read-only — only kyoto can post here.</div>
+  </div>
+  <div id="blog-posts-list"><div class="loading-msg"><span class="loader"></span>loading posts...</div></div>
+</div>
+
+<!-- WINS -->
+<div class="room" id="room-wins">
+  <div class="panel panel-orange">
+    <div class="panel-title">▶ things i'm proud of</div>
+    <div class="panel-body">
+      <div id="wins-list"><div class="loading-msg"><span class="loader"></span>loading...</div></div>
+      <div class="owner-only" id="add-win-wrap">
+        <button class="add-win-btn" onclick="addWin()">+ add something you're proud of</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>made by <span>kyoto</span> · hand coded · no templates</div>
+  <div style="margin-top:6px;color:#222">best viewed with your eyes open</div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SB_URL  = 'https://krlnezpcbnsmwzkyrmyt.supabase.co';
+const SB_KEY  = 'sb_publishable_F2rBAN1mhtv3VHfk-yaPCQ_YhzzNBRi';
+const IMGBB   = 'b567e3ae15856e0d2fb568ce4dad3c0e';
+const OWNER_PASS = 'kyoto0'; // change this!
+
+let isOwner = false;
+let announceId = null;
+let editingAnnounce = false;
+
+// ===== OWNER =====
+function toggleOwner() {
+  if (isOwner) { isOwner = false; updateOwnerUI(); toast('logged out'); return; }
+  const pass = prompt('password:');
+  if (pass === null) return;
+  if (pass === OWNER_PASS) { isOwner = true; updateOwnerUI(); toast('welcome back kyoto ✦'); }
+  else toast('wrong password', true);
+}
+
+function updateOwnerUI() {
+  const badge = document.getElementById('owner-btn');
+  const sb = document.getElementById('owner-status-badge');
+  badge.classList.toggle('active', isOwner);
+  badge.textContent = isOwner ? '[ kyoto ✦ ]' : '[ owner ]';
+  sb.textContent = isOwner ? 'owner mode' : 'visitor mode';
+  sb.style.color = isOwner ? 'var(--yellow)' : '';
+  document.querySelectorAll('.owner-only').forEach(el => el.classList.toggle('visible', isOwner));
+  document.querySelectorAll('.owner-only-flex').forEach(el => el.classList.toggle('visible', isOwner));
+  document.querySelectorAll('.del-btn').forEach(el => el.classList.toggle('show', isOwner));
+  document.querySelectorAll('.del-project-btn, .win-del-btn').forEach(el => el.style.display = isOwner ? 'inline-block' : 'none');
+  const compose = document.getElementById('blog-compose-wrap');
+  const msg = document.getElementById('blog-visitor-msg');
+  if (isOwner) { compose.classList.add('visible'); msg.style.display = 'none'; }
+  else { compose.classList.remove('visible'); msg.style.display = 'block'; }
+  // announce edit btn
+  const aeb = document.getElementById('announce-edit-btn');
+  if (aeb) aeb.style.display = isOwner ? 'inline' : 'none';
+  // re-check announce panel visibility
+  refreshAnnouncePanel();
+}
+
+// ===== ROOMS =====
+document.querySelectorAll('.room-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (!btn.dataset.room) return;
+    document.querySelectorAll('.room-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.room').forEach(r => r.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('room-' + btn.dataset.room).classList.add('active');
+  });
+});
+
+// ===== SUPABASE =====
+const sbH = { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' };
+async function sbGet(table, params='') {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${params}`, { headers: sbH });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function sbInsert(table, data) {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}`, { method:'POST', headers:{...sbH,'Prefer':'return=representation'}, body:JSON.stringify(data) });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function sbUpdate(table, id, data) {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`, { method:'PATCH', headers:{...sbH,'Prefer':'return=representation'}, body:JSON.stringify(data) });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function sbDelete(table, id) {
+  await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`, { method:'DELETE', headers:sbH });
+}
+
+// ===== IMGBB =====
+async function uploadImage(file, statusEl) {
+  if (statusEl) statusEl.textContent = 'uploading...';
+  const fd = new FormData(); fd.append('image', file);
+  const r = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB}`, { method:'POST', body:fd });
+  const d = await r.json();
+  if (!d.success) throw new Error('imgbb failed');
+  if (statusEl) statusEl.textContent = '';
+  return d.data.url;
+}
+
+// ===== TOAST =====
+function toast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show' + (err?' err':'');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ===== ANNOUNCEMENT =====
+async function loadAnnounce() {
+  try {
+    const rows = await sbGet('kyoto_announce', 'order=updated_at.desc&limit=1');
+    if (rows.length > 0 && rows[0].message) {
+      announceId = rows[0].id;
+      document.getElementById('announce-text').textContent = rows[0].message;
+      document.getElementById('announce-panel').style.display = 'block';
+      document.getElementById('add-announce-wrap').style.display = 'none';
+    } else {
+      announceId = null;
+      document.getElementById('announce-panel').style.display = 'none';
+      if (isOwner) document.getElementById('add-announce-wrap').style.display = 'block';
+    }
+  } catch(e) { /* silently fail */ }
+}
+
+function refreshAnnouncePanel() {
+  const panel = document.getElementById('announce-panel');
+  const addWrap = document.getElementById('add-announce-wrap');
+  if (announceId) {
+    panel.style.display = 'block';
+    addWrap.style.display = 'none';
+  } else {
+    panel.style.display = 'none';
+    addWrap.style.display = isOwner ? 'block' : 'none';
+  }
+}
+
+function showNewAnnounce() {
+  document.getElementById('announce-panel').style.display = 'block';
+  document.getElementById('add-announce-wrap').style.display = 'none';
+  document.getElementById('announce-text').style.display = 'none';
+  document.getElementById('announce-edit-wrap').style.display = 'block';
+  document.getElementById('announce-input').value = '';
+  document.getElementById('announce-input').focus();
+  editingAnnounce = true;
+}
+
+function toggleAnnounceEdit() {
+  editingAnnounce = !editingAnnounce;
+  const txt = document.getElementById('announce-text');
+  const wrap = document.getElementById('announce-edit-wrap');
+  const input = document.getElementById('announce-input');
+  if (editingAnnounce) {
+    input.value = txt.textContent;
+    txt.style.display = 'none';
+    wrap.style.display = 'block';
+    input.focus();
+  } else {
+    txt.style.display = 'block';
+    wrap.style.display = 'none';
+  }
+}
+
+async function saveAnnounce() {
+  const msg = document.getElementById('announce-input').value.trim();
+  if (!msg) { toast('write something first', true); return; }
+  try {
+    if (announceId) {
+      await sbUpdate('kyoto_announce', announceId, { message: msg, updated_at: new Date().toISOString() });
+    } else {
+      const rows = await sbInsert('kyoto_announce', { message: msg });
+      announceId = rows[0].id;
+    }
+    document.getElementById('announce-text').textContent = msg;
+    document.getElementById('announce-text').style.display = 'block';
+    document.getElementById('announce-edit-wrap').style.display = 'none';
+    editingAnnounce = false;
+    toast('announcement saved ✦');
+    refreshAnnouncePanel();
+  } catch(e) { toast('save failed', true); }
+}
+
+async function deleteAnnounce() {
+  if (!announceId) { document.getElementById('announce-panel').style.display = 'none'; document.getElementById('add-announce-wrap').style.display = 'block'; return; }
+  try {
+    await sbDelete('kyoto_announce', announceId);
+    announceId = null;
+    editingAnnounce = false;
+    toast('announcement removed');
+    refreshAnnouncePanel();
+  } catch(e) { toast('delete failed', true); }
+}
+
+// ===== PHOTOS =====
+async function loadMyPhotos() {
+  const grid = document.getElementById('myphotos-grid');
+  try {
+    const rows = await sbGet('kyoto_photos', 'type=eq.personal&order=created_at.desc');
+    grid.innerHTML = '';
+    if (!rows.length) { grid.innerHTML = '<div class="no-content" style="grid-column:1/-1">no photos yet.</div>'; return; }
+    rows.forEach(row => grid.appendChild(makePhotoCard(row)));
+  } catch(e) { grid.innerHTML = '<div class="no-content" style="grid-column:1/-1;color:var(--pink)">could not load photos.</div>'; }
+}
+
+async function uploadMyPhoto(input) {
+  if (!isOwner) { toast('owner only', true); return; }
+  const file = input.files[0]; if (!file) return;
+  const status = document.getElementById('my-upload-status');
+  try {
+    const url = await uploadImage(file, status);
+    await sbInsert('kyoto_photos', { url, type:'personal' });
+    toast('photo added ✦'); loadMyPhotos();
+  } catch(e) { toast('upload failed', true); status.textContent=''; }
+  input.value='';
+}
+
+async function loadCommunityPhotos() {
+  const grid = document.getElementById('community-grid');
+  try {
+    const rows = await sbGet('kyoto_photos', 'type=eq.community&order=created_at.desc');
+    grid.innerHTML = '';
+    if (!rows.length) { grid.innerHTML = '<div class="no-content" style="grid-column:1/-1">wall is empty. be the first.</div>'; return; }
+    rows.forEach(row => grid.appendChild(makePhotoCard(row)));
+  } catch(e) { grid.innerHTML = '<div class="no-content" style="grid-column:1/-1;color:var(--pink)">could not load.</div>'; }
+}
+
+async function uploadCommunityPhoto(input) {
+  const file = input.files[0]; if (!file) return;
+  const status = document.getElementById('com-upload-status');
+  try {
+    const url = await uploadImage(file, status);
+    await sbInsert('kyoto_photos', { url, type:'community' });
+    toast('dropped ✦'); loadCommunityPhotos();
+  } catch(e) { toast('upload failed', true); status.textContent=''; }
+  input.value='';
+}
+
+function makePhotoCard(row) {
+  const card = document.createElement('div'); card.className = 'photo-card';
+  const img = document.createElement('img'); img.src = row.url; img.loading = 'lazy'; card.appendChild(img);
+  const del = document.createElement('button');
+  del.className = 'del-btn' + (isOwner?' show':''); del.textContent = '✕';
+  del.onclick = async e => { e.stopPropagation(); if (!isOwner) return; await sbDelete('kyoto_photos', row.id); card.remove(); toast('removed'); };
+  card.appendChild(del); return card;
+}
+
+// ===== BLOG =====
+async function loadBlog() {
+  const c = document.getElementById('blog-posts-list');
+  try {
+    const rows = await sbGet('kyoto_blog', 'order=created_at.desc');
+    c.innerHTML = '';
+    if (!rows.length) { c.innerHTML = '<div class="no-content">no posts yet.</div>'; return; }
+    rows.forEach(row => c.appendChild(makeBlogEntry(row)));
+  } catch(e) { c.innerHTML = '<div class="no-content" style="color:var(--pink)">could not load.</div>'; }
+}
+
+function makeBlogEntry(row) {
+  const d = new Date(row.created_at);
+  const ds = d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const el = document.createElement('div'); el.className = 'blog-entry';
+  el.innerHTML = `<div class="blog-entry-head"><span class="blog-entry-title">${row.title||'untitled'}</span><span style="display:flex;align-items:center;gap:10px"><span class="blog-entry-date">${ds}</span><button class="blog-del" onclick="deleteBlogPost(${row.id},this)" style="display:${isOwner?'inline':'none'}">✕ delete</button></span></div><div class="blog-entry-body">${row.body}</div>`;
+  return el;
+}
+
+async function postBlog() {
+  if (!isOwner) return;
+  const title = document.getElementById('blog-title').value.trim();
+  const body = document.getElementById('blog-body').value.trim();
+  if (!body) { toast('write something first', true); return; }
+  try {
+    await sbInsert('kyoto_blog', { title:title||'untitled', body });
+    document.getElementById('blog-title').value=''; document.getElementById('blog-body').value='';
+    toast('posted ✦'); loadBlog();
+  } catch(e) { toast('post failed', true); }
+}
+
+async function deleteBlogPost(id, btn) {
+  if (!isOwner) return;
+  await sbDelete('kyoto_blog', id); btn.closest('.blog-entry').remove(); toast('deleted');
+}
+
+// ===== PROJECTS =====
+async function loadProjects() {
+  const list = document.getElementById('projects-list');
+  try {
+    const rows = await sbGet('kyoto_projects', 'order=created_at.asc');
+    list.innerHTML = '';
+    if (!rows.length) { list.innerHTML = '<div class="no-content">no projects yet.</div>'; return; }
+    rows.forEach((row, idx) => list.appendChild(makeProjectCard(row, idx)));
+  } catch(e) { list.innerHTML = '<div class="no-content" style="color:var(--pink)">could not load.</div>'; }
+}
+
+function makeProjectCard(row, idx) {
+  const tags = row.tags ? row.tags.split(',').map(t=>`<span class="tag tag-c">${t.trim()}</span>`).join('') : '';
+  const box = document.createElement('div'); box.className = 'project-box';
+  box.innerHTML = `<div class="project-header"><div class="project-header-left"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><span class="file-name">project-${idx+1}</span></div><button class="del-project-btn" style="display:${isOwner?'inline-block':'none'}" onclick="deleteProject(${row.id},this)">✕ remove</button></div><div class="project-body"><div class="project-name">${row.name}</div><div class="project-desc">${row.description||''}</div><div class="project-tags">${tags}</div></div>`;
+  return box;
+}
+
+async function addProject() {
+  if (!isOwner) return;
+  const name = prompt('project name:'); if (!name) return;
+  const desc = prompt('what did you build:'); if (desc===null) return;
+  const tags = prompt('tags (comma separated):') || '';
+  try { await sbInsert('kyoto_projects',{name,description:desc,tags}); toast('project added ✦'); loadProjects(); }
+  catch(e) { toast('failed',true); }
+}
+
+async function deleteProject(id, btn) {
+  if (!isOwner) return;
+  await sbDelete('kyoto_projects', id); btn.closest('.project-box').remove(); toast('removed');
+}
+
+// ===== WINS =====
+async function loadWins() {
+  const list = document.getElementById('wins-list');
+  try {
+    const rows = await sbGet('kyoto_wins', 'order=created_at.asc');
+    list.innerHTML = '';
+    if (!rows.length) { list.innerHTML = '<div class="no-content">nothing here yet.</div>'; return; }
+    rows.forEach(row => list.appendChild(makeWinItem(row)));
+  } catch(e) { list.innerHTML = '<div class="no-content" style="color:var(--pink)">could not load.</div>'; }
+}
+
+function makeWinItem(row) {
+  const el = document.createElement('div'); el.className = 'win-item';
+  el.innerHTML = `<span class="win-icon">${row.icon||'🏆'}</span><div><div class="win-name">${row.name}</div><div class="win-desc">${row.description||''}</div></div><button class="win-del-btn" style="display:${isOwner?'inline-block':'none'}" onclick="deleteWin(${row.id},this)">✕</button>`;
+  return el;
+}
+
+async function addWin() {
+  if (!isOwner) return;
+  const icon = prompt('emoji icon (e.g. ⚽ 🥇 💾):') || '🏆';
+  const name = prompt('what did you win / achieve:'); if (!name) return;
+  const desc = prompt('describe it briefly:') || '';
+  try { await sbInsert('kyoto_wins',{icon,name,description:desc}); toast('win added ✦'); loadWins(); }
+  catch(e) { toast('failed',true); }
+}
+
+async function deleteWin(id, btn) {
+  if (!isOwner) return;
+  await sbDelete('kyoto_wins', id); btn.closest('.win-item').remove(); toast('removed');
+}
+
+// ===== INIT =====
+window.addEventListener('DOMContentLoaded', () => {
+  loadAnnounce(); loadMyPhotos(); loadCommunityPhotos(); loadBlog(); loadProjects(); loadWins();
+  updateOwnerUI();
+});
+</script>
+</body>
+</html>
